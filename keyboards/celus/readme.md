@@ -25,6 +25,8 @@ The Celus features a 60-key split layout with the following arrangement:
 - **Bottom Row**: Space bars, layer switches, and navigation keys
 - **Thumb Cluster**: Optimized for comfortable access to space, layer toggles, and modifiers
 
+**Host input source: macOS German (ISO).** The keymap includes `keymap_german_mac_iso.h` and `sendstring_german_mac_iso.h`, so every `SEND_STRING` macro types correctly on a German (QWERTZ) Mac. The legends below show what each key produces with that input source selected. The `DEUTSCH_*` macros only work with it.
+
 ```
 QWERTY Layer:
  ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
@@ -32,13 +34,15 @@ QWERTY Layer:
  ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
  │TAB│ Q │ W │ E │ R │ T │   │ Y │ U │ I │ O │ P |BSP│
  ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
- │ ; │ A │ S │ D │ F │ G │   │ H │ J │ K │ L │ , │ . │
+ │ # │ A │ S │ D │ F │ G │   │ H │ J │ K │ L │ , │ . │
  ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
- │SFT│ ' │ Z │ X │ C │ V │   │ B │ N │ M │ ` │ ↑ │ - │
- ├───┼───┼───┼───┼───┴───┼───┴───┴───┼───┼───┼───┼───┤
- │ / │Mac│OPT│L1 │  CTRL │   SPACE   │ L2│ ← │ ↓ │ → │
- └───┴───┴───┴───┴───────┴───────┴───┴───┴───┴───┴───┘
+ │SFT│ ` │ Z │ X │ C │ V │   │ B │ N │ M │ + │ ↑ │ - │
+ ├───┼───┼───┼───┼───┴───┼───┼───┴───┼───┼───┼───┼───┤
+ │ ? │Mac│OPT│L1 │  CTRL │SPC│  AAI  │ L2│ ← │ ↓ │ → │
+ └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
 ```
+
+The right thumb key (`AAI`) is `APPLE_AI`, not a second Space. The bottom-left `?` is the `QUESTION_MARK` macro, and the key left of it on the row above types `-` (`KC_SLSH`). The key tables below refer to keys by these QWERTY legends.
 
 ### Rotary Encoder
 
@@ -159,33 +163,36 @@ The default firmware includes four layers:
 
 ```
  ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
- │LOK│CEL│EMW│EMG│EMD│SHT│   │   │ / │   │ [ │ ] │F12│
+ │CEL│FRX│ @ │TMS│VSC│SHT│   │ ê │ & │ * │ ( │ ) │QMK│
  ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
- │MCL│:wq│   │   │RIO│   │   │   │   │   │ { │ } │DEL│
+ │MCL│:wq│   │   │RIO│TMS│   │   │   │   │ { │ } │DEL│
  ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
  │   │ALL│SAV│   │   │GIT│   │   │   │   │LIO│   │   │
  ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
- │SFT│   │MTb│ + │LOK│PST│   │BWU│ ~ │   │   │DEL│ = │
+ │SFT│ ~ │MTb│ + │LOK│PST│   │BWU│ ~ │   │   │DEL│ = │
  ├───┼───┼───┼───┼───┴───┼───┼───┴───┼───┼───┼───┼───┤
- │ \ │CAP│LUN│   │  Mac  │LGO│ ENTER │   │   │ | │   │
+ │ ß │CAP│LUN│   │  Mac  │LGO│ ENTER │   │   │ | │   │
  └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
 ```
 
 | QWERTY key | Function | Description |
 |------------|----------|-------------|
-|ESC|LOCK_SCREEN|Lock computer|
-|1|LOGO_CELUS|Set Celus logo on display|
-|2|TYPE_EMAIL_WORK|Type work email|
-|3|TYPE_EMAIL_GMAIL|Type gmail email|
-|4|TYPE_EMAIL_DEUTSCH|Type gmx email|
+|ESC|LOGO_CELUS|Set Celus logo on display|
+|1|FIREFOX_OPEN|Open Firefox browser|
+|2|DEUTSCH_AT|Type `@` (Option+L, macOS German layout)|
+|3|TEAMS_OPEN|Open Microsoft Teams|
+|4|CODE_OPEN|Open VS Code|
 |5|SCREENSHOT|Cmd + Shift + 5|
-|7|KC_SLSH|`/`|
-|9|KC_LBRC|`[`|
-|0|KC_RBRC|`]`|
-|MUTE|KC_F12|F12|
+|6|CIRCUMFLEX|Type `ê` (dead `^` + `e`, macOS German layout)|
+|7|AMPERSAND|`&`|
+|8|KC_KP_ASTERISK|`*` (keypad)|
+|9|PARENTHESIS_LEFT|`(`|
+|0|PARENTHESIS_RIGHT|`)`|
+|MUTE|QMK_COMPILE|Type `qmk compile -kb celus -km default` + Enter|
 |TAB|KC_MCTL|Mac Mission Control|
 |Q|VIM_WQ_TYPE|Type `:wq`|
 |R|LOGO_RIO|Set Rio logo on display|
+|T|TEAMS_OPEN|Open Microsoft Teams|
 |O|KC_LCBR|`{`|
 |P|KC_RCBR|`}`|
 |Backspace|KC_DEL|DEL key|
@@ -194,29 +201,30 @@ The default firmware includes four layers:
 |G|GIT_TYPE|Type `git commit --amend`|
 |L|LOGO_LION|Set Lion logo on display|
 |Shift|KC_LSFT|Shift|
+|`` ` ``|DEUTSCH_TIL|Type the home path `/Users/user/`|
 |Z|CMD_TAB|Cmd + Tab, go to previous app|
-|X|KC_KP_PLUS|Keypad `+`|
+|X|KC_RBRC|`+` (German layout)|
 |C|LOCK_SCREEN|Lock computer|
 |V|CMD_V|Paste clipboard|
 |B|BITWARDEN_UNLOCK|Bitwarden unlock shortcut|
-|N|KC_TILDE|`~`|
+|N|DEUTSCH_TIL|Type the home path `/Users/user/`|
 |↑|KC_DEL|DEL key|
 |-|KC_EQL|`=`|
-|/|KC_BSLS|`\`|
+|?|KC_MINS|`ß` (German layout)|
 |Mac|KC_CAPS|Caps Lock|
 |OPT|LOGO_LUNCH|Set Lunch logo on display|
 |CTRL|KC_LGUI|Left Command|
-|SPACE (left)|LOGO_SWITCH|Cycle to the next OLED logo|
-|SPACE (right)|KC_ENT|Enter|
+|SPC|LOGO_SWITCH|Cycle to the next OLED logo|
+|AAI|KC_ENT|Enter|
 |↓|KC_PIPE|`\|`|
 
-Unassigned on LOWER (`KC_NO`): `6`, `8`, `W`, `E`, `T`, `Y`, `U`, `I`, `;`, `D`, `F`, `H`, `J`, `K`, `,`, `.`, `'`, `M`, `` ` ``, `L1`, `L2`, `←`, `→`.
+Unassigned on LOWER (`KC_NO`): `W`, `E`, `Y`, `U`, `I`, `#`, `D`, `F`, `H`, `J`, `K`, `,`, `.`, `M`, `+`, `L1`, `L2`, `←`, `→`.
 
 #### RAISE Layer
 
 ```
  ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
- │LOK│SAF│CMT│BRV│FRX│EDG│   │   │   │PWD│K9S│SPO│BOO│
+ │LOK│SAF│EMW│EMG│EMD│CAL│   │   │   │PWD│K9S│SPO│BOO│
  ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
  │AAI│   │   │EXS│   │KXT│   │   │   │IGS│   │POD│DEL│
  ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
@@ -232,15 +240,15 @@ Unassigned on LOWER (`KC_NO`): `6`, `8`, `W`, `E`, `T`, `Y`, `U`, `I`, `;`, `D`,
 |------------|----------|-------------|
 |ESC|LOCK_SCREEN|Lock computer|
 |1|SAFARI_OPEN|Open Safari browser|
-|2|COMET_OPEN|Open Comet browser|
-|3|BRAVE_OPEN|Open Brave browser|
-|4|FIREFOX_OPEN|Open Firefox browser|
-|5|EDGE_OPEN|Open Edge browser|
+|2|TYPE_EMAIL_WORK|Type work email|
+|3|TYPE_EMAIL_GMAIL|Type gmail email|
+|4|TYPE_EMAIL_DEUTSCH|Type gmx email|
+|5|CALCULATOR_OPEN|Open Calculator|
 |8|PASSW_GEN_TYPE|Generate a 23-character password|
 |9|K9S_OPEN|Type `k9s` + Enter|
 |0|SPOTIFY_OPEN|Open Spotify|
 |MUTE|QK_BOOT|Reboot into bootloader (firmware flash)|
-|TAB|APPLE_AI|Apple Intelligence|
+|TAB|APPLE_AI|Open Spotlight and type a space|
 |E|K9S_EXTERNALSECRET_TYPE|Type `:externalsecrets`|
 |T|K8SCNTX_TYPE|Type `kubectl config use-context site-`|
 |I|K9S_INGRESS_TYPE|Type `:ingressroute`|
@@ -264,13 +272,13 @@ Unassigned on LOWER (`KC_NO`): `6`, `8`, `W`, `E`, `T`, `Y`, `U`, `I`, `;`, `D`,
 |-|KC_EQL|`=`|
 |OPT|KC_LOPT|Left Option|
 |CTRL|KC_LGUI|Left Command|
-|SPACE (left)|LOGO_SWITCH|Cycle to the next OLED logo|
-|SPACE (right)|KC_ENT|Enter|
+|SPC|LOGO_SWITCH|Cycle to the next OLED logo|
+|AAI|KC_ENT|Enter|
 |←|KC_MPRV|Previous track|
 |↓|KC_MPLY|Play / pause|
 |→|KC_MNXT|Next track|
 
-Unassigned on RAISE (`KC_NO`): `6`, `7`, `Q`, `W`, `R`, `Y`, `U`, `O`, `;`, `H`, `,`, `.`, `'`, `Z`, `X`, `` ` ``, `/`, `Mac`, `L1`, `L2`.
+Unassigned on RAISE (`KC_NO`): `6`, `7`, `Q`, `W`, `R`, `Y`, `U`, `O`, `#`, `H`, `,`, `.`, `` ` ``, `Z`, `X`, `+`, `?`, `Mac`, `L1`, `L2`.
 
 #### ADJUST Layer
 
@@ -299,21 +307,21 @@ Index 9 is the password-generator logo, set automatically by `PASSW_GEN_TYPE`.
 #### Application Launchers (Spotlight driven)
 | Keycode | Action |
 |---------|--------|
-|BRAVE_OPEN|Open "Brave Brow" via Spotlight|
-|COMET_OPEN|Open Comet browser|
 |SAFARI_OPEN|Open Safari|
 |FIREFOX_OPEN|Open Firefox|
-|EDGE_OPEN|Open Microsoft Edge|
+|CODE_OPEN|Open VS Code ("Code")|
+|CALCULATOR_OPEN|Open Calculator|
+|TEAMS_OPEN|Open Microsoft Teams|
 |K9S_OPEN|Type `k9s` and press Enter|
 |SPOTIFY_OPEN|Open Spotify|
+|BRAVE_OPEN|Open "Brave Brow" via Spotlight *(no key bound)*|
+|EDGE_OPEN|Open Microsoft Edge *(no key bound)*|
+|NOTES_OPEN|Open Notes (Spotlight query "Notas") *(no key bound)*|
 |ZOOM_OPEN|Open Zoom *(no key bound)*|
-|CODE_OPEN|Open VS Code ("Code") *(no key bound)*|
 |TXTEDIT_OPEN|Open TextEdit *(no key bound)*|
 |WIREVPN_OPEN|Open WireGuard VPN *(no key bound)*|
-|MATTERMOST_OPEN|Open Mattermost *(no key bound)*|
 |TERMINAL_OPEN|Open the macOS Terminal app *(no key bound)*|
 |MONITOR_OPEN|Open Monit *(no key bound)*|
-|CALCULATOR_OPEN|Open Calculator *(no key bound)*|
 
 #### Text, System, and Workflow Macros
 | Keycode | Action |
@@ -332,7 +340,15 @@ Index 9 is the password-generator logo, set automatically by `PASSW_GEN_TYPE`.
 |CMD_V_URL|Type `[link here](`, paste the clipboard, then `)` — markdown link|
 |SCREENSHOT|Send Command+Shift+5|
 |LOCK_SCREEN|Send Control+Command+Q|
-|APPLE_AI|Double-tap Command to open Apple Intelligence|
+|APPLE_AI|Open Spotlight (Command+Space) and type a space|
+|QMK_COMPILE|Type `qmk compile -kb celus -km default` and press Enter|
+|DEUTSCH_AT|Type `@` via Option+L (macOS German layout only)|
+|DEUTSCH_TIL|Type the home path `/Users/user/` (stands in for `~`)|
+|QUESTION_MARK|Type `?`|
+|AMPERSAND|Type `&`|
+|PARENTHESIS_LEFT|Type `(`|
+|PARENTHESIS_RIGHT|Type `)`|
+|CIRCUMFLEX|Tap the dead `^` key (`KC_NUBS`, swapped with `` ` `` by macOS on ISO) then `e`, typing `ê` (macOS German layout only)|
 |BITWARDEN_UNLOCK|Send Command+Shift+L (Bitwarden unlock)|
 |TYPE_EMAIL_WORK|Type `<redacted>`|
 |TYPE_EMAIL_GMAIL|Type `<redacted>`|

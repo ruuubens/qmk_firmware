@@ -2,6 +2,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include QMK_KEYBOARD_H
+// Host macOS input source is "German" (mac ISO). This overrides the weak
+// ascii_to_*_lut tables in send_string.c so SEND_STRING emits the right
+// keycodes for : @ / - _ [ ] { } | ~ \ and for y/z, which are swapped on QWERTZ.
+// Include exactly once, in this file only.
+#include "keymap_german_mac_iso.h"
+#include "sendstring_german_mac_iso.h"
 #include "lib/logos.h"
 #include "lib/wpm.h"
 #include "secrets.h"
@@ -12,7 +18,7 @@
 // Helper to open apps via macOS Spotlight (Cmd+Space -> type -> Enter)
 static void open_using_spotlight(const char *name);
 // Helper to save string to clipboard
-static void save_on_cliboard(const char *str);
+static void save_on_cliboard(const char *str, int strSize);
 
 enum layer_number {
     _QWERTY = 0,
@@ -49,7 +55,7 @@ enum custom_keycodes {
     WIREVPN_OPEN,
     SAFARI_OPEN,
     FIREFOX_OPEN,
-    MATTERMOST_OPEN,
+    TEAMS_OPEN,
     CALCULATOR_OPEN,
     MONITOR_OPEN,
     AWS_SSO,
@@ -65,7 +71,7 @@ enum custom_keycodes {
     CODE_OPEN,
     VIM_WQ_TYPE,
     GIT_CLONE_TYPE,
-    COMET_OPEN,
+    NOTES_OPEN,
     LOCK_SCREEN,
     APPLE_AI,
     CMD_TAB,
@@ -88,6 +94,14 @@ enum custom_keycodes {
     K9S_EXTERNALSECRET_TYPE,
     K9S_CRONJOB_TYPE,
     K9S_STATEFULSET_TYPE,
+    DEUTSCH_TIL,
+    DEUTSCH_AT,
+    QMK_COMPILE,
+    QUESTION_MARK,
+    PARENTHESIS_LEFT,
+    PARENTHESIS_RIGHT,
+    AMPERSAND,
+    CIRCUMFLEX,
 };
 
 // Variable to track current logo
@@ -95,87 +109,85 @@ static uint8_t current_logo = 0;
 
 // Use this link to search keycodes https://docs.qmk.fm/keycodes
 
-const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-    /*
-     * QWERTY
-     * Keyboard Image https://is.gd/MkWasy
-     * ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
-     * │ESC│ 1 │ 2 │ 3 │ 4 │ 5 │   │ 6 │ 7 │ 8 │ 9 │ 0 │MUT│
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │TAB│ Q │ W │ E │ R │ T │   │ Y │ U │ I │ O │ P |BSP│
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │ ; │ A │ S │ D │ F │ G │   │ H │ J │ K │ L │ , │ . │
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │SFT│ ' │ Z │ X │ C │ V │   │ B │ N │ M │ ` │ ↑ │ - │
-     * ├───┼───┼───┼───┼───┴───┼───┴───┴───┼───┼───┼───┼───┤
-     * │ / │Mac│OPT│L1 │  CTRL │   SPACE   │ L2│ ← │ ↓ │ → │
-     * └───┴───┴───┴───┴───────┴───────┴───┴───┴───┴───┴───┘
-     */
-    [_QWERTY] = LAYOUT(KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, /* SPACE */ KC_6, KC_7, KC_8, KC_9, KC_0, KC_KB_MUTE, KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, /* SPACE */ KC_Y, KC_U, KC_I, KC_O, KC_P, KC_BSPC, KC_SCLN, KC_A, KC_S, KC_D, KC_F, KC_G, /* SPACE */ KC_H, KC_J, KC_K, KC_L, KC_COMM, KC_DOT, KC_LSFT, KC_QUOT, KC_Z, KC_X, KC_C, KC_V, /* SPACE */ KC_B, KC_N, KC_M, KC_GRV, KC_UP, KC_MINS,
-        KC_SLSH, KC_LGUI, KC_LOPT, MO(1), KC_LCTL, /* SPA */KC_SPC/* CE */, KC_SPC, MO(2), KC_LEFT, KC_DOWN, KC_RIGHT),
-    /*
-     * LOWER
-     * ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
-     * │LOK│CEL│EMW│EMG│EMD│SHT│   │   │ / │   │ [ │ ] │F12│
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │MCL│VWQ│   │   │RIO│   │   │   │   │   │ { │ } │DEL│
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │   │ALL│SAV│   │   │GIT│   │   │   │   │LIO│   │   │
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │SFT│   │MTb│ + │LOK│PST│   │BWU│ ~ │   │   │DEL│ = │
-     * ├───┼───┼───┼───┼───┴───┼───┼───┴───┼───┼───┼───┼───┤
-     * │ \ │CAP│LUN│   │  Mac  │LGO│ ENTER │   │   │ | │   │
-     * └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
-     */
-    [_LOWER] = LAYOUT(LOCK_SCREEN, LOGO_CELUS, TYPE_EMAIL_WORK, TYPE_EMAIL_GMAIL, TYPE_EMAIL_DEUTSCH, SCREENSHOT, /* SPACE */ KC_NO, KC_SLSH, KC_NO, KC_LBRC, KC_RBRC, KC_F12,
+const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {/*
+                                                               * QWERTY
+                                                               * Keyboard Image https://is.gd/MkWasy
+                                                               * ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
+                                                               * │ESC│ 1 │ 2 │ 3 │ 4 │ 5 │   │ 6 │ 7 │ 8 │ 9 │ 0 │MUT│
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │TAB│ Q │ W │ E │ R │ T │   │ Y │ U │ I │ O │ P |BSP│
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │ # │ A │ S │ D │ F │ G │   │ H │ J │ K │ L │ , │ . │
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │SFT│ ` │ Z │ X │ C │ V │   │ B │ N │ M │ + │ ↑ │ - │
+                                                               * ├───┼───┼───┼───┼───┴───┼───┼───┴───┼───┼───┼───┼───┤
+                                                               * │ ? │Mac│OPT│L1 │  CTRL │SPC│  AAI  │ L2│ ← │ ↓ │ → │
+                                                               * └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
+                                                               */
+                                                              [_QWERTY] = LAYOUT(KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, /* SPACE */ KC_6, KC_7, KC_8, KC_9, KC_0, KC_KB_MUTE, KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, /* SPACE */ KC_Y, KC_U, KC_I, KC_O, KC_P, KC_BSPC, KC_BSLS, KC_A, KC_S, KC_D, KC_F, KC_G, /* SPACE */ KC_H, KC_J, KC_K, KC_L, KC_COMM, KC_DOT, KC_LSFT, KC_EQUAL, KC_Z, KC_X, KC_C, KC_V, /* SPACE */ KC_B, KC_N, KC_M, KC_RBRC, KC_UP, KC_SLSH, QUESTION_MARK, KC_LGUI, KC_LOPT, MO(1), KC_LCTL, /* SPA */ KC_SPC /* CE */, APPLE_AI, MO(2), KC_LEFT, KC_DOWN, KC_RIGHT),
+                                                              /*
+                                                               * LOWER
+                                                               * ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
+                                                               * │CEL│FRX│ @ │TMS│VSC│SHT│   │ ê │ & │ * │ ( │ ) │QMK│
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │MCL│VWQ│   │   │RIO│TMS│   │   │   │   │ { │ } │DEL│
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │   │ALL│SAV│   │   │GIT│   │   │   │   │LIO│   │   │
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │SFT│ ~ │MTb│ + │LOK│PST│   │BWU│ ~ │   │   │DEL│ = │
+                                                               * ├───┼───┼───┼───┼───┴───┼───┼───┴───┼───┼───┼───┼───┤
+                                                               * │ ß │CAP│LUN│   │  Mac  │LGO│ ENTER │   │   │ | │   │
+                                                               * └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
+                                                               */
+                                                              [_LOWER] = LAYOUT(LOGO_CELUS, FIREFOX_OPEN, DEUTSCH_AT, TEAMS_OPEN, CODE_OPEN, SCREENSHOT, /* SPACE */ CIRCUMFLEX, AMPERSAND, KC_KP_ASTERISK, PARENTHESIS_LEFT, PARENTHESIS_RIGHT, QMK_COMPILE,
 
-                      KC_MCTL, VIM_WQ_TYPE, KC_NO, KC_NO, LOGO_RIO, KC_NO, /* SPACE */ KC_NO, KC_NO, KC_NO, KC_LCBR, KC_RCBR, KC_DEL,
+                                                                                KC_MCTL, VIM_WQ_TYPE, KC_NO, KC_NO, LOGO_RIO, TEAMS_OPEN, /* SPACE */ KC_NO, KC_NO, KC_NO, KC_LCBR, KC_RCBR, KC_DEL,
 
-                      KC_NO, CMD_ALL, CMD_SAVE, KC_NO, KC_NO, GIT_TYPE, /* SPACE */ KC_NO, KC_NO, KC_NO, LOGO_LION, KC_NO, KC_NO,
+                                                                                KC_NO, CMD_ALL, CMD_SAVE, KC_NO, KC_NO, GIT_TYPE, /* SPACE */ KC_NO, KC_NO, KC_NO, LOGO_LION, KC_NO, KC_NO,
 
-                      KC_LSFT, KC_NO, CMD_TAB, KC_KP_PLUS, LOCK_SCREEN, CMD_V, /* SPACE */ BITWARDEN_UNLOCK, KC_TILDE, KC_NO, KC_NO, KC_DEL, KC_EQL,
+                                                                                KC_LSFT, DEUTSCH_TIL, CMD_TAB, KC_RBRC, LOCK_SCREEN, CMD_V, /* SPACE */ BITWARDEN_UNLOCK, DEUTSCH_TIL, KC_NO, KC_NO, KC_DEL, KC_EQL,
 
-                      KC_BSLS, KC_CAPS, LOGO_LUNCH, KC_NO, KC_LGUI, LOGO_SWITCH, KC_ENT, KC_NO, KC_NO, KC_PIPE, KC_NO),
-    /*
-     * _RAISE
-     * ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
-     * │LOK│SAF│CMT│BRV│FRX│EDG│   │   │   │PWD│K9S│SPO│BOO│
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │AAI│   │   │EXS│   │KXT│   │   │   │IGS│   │POD│DEL│
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │   │AWS│SVC│DPL│STS│GCL│   │   │CRJ│KCT│LOK│   │   │
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │SFT│   │   │   │CTX│MDL│   │BWU│ NS│SPO│   │DEL│ = │
-     * ├───┼───┼───┼───┼───┴───┼───┼───┴───┼───┼───┼───┼───┤
-     * │   │   │OPT│   │  Mac  │LGO│ ENTER │   │PRV│PLY│NXT│
-     * └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
-     */
+                                                                                KC_MINS, KC_CAPS, LOGO_LUNCH, KC_NO, KC_LGUI, LOGO_SWITCH, KC_ENT, KC_NO, KC_NO, KC_PIPE, KC_NO),
+                                                              /*
+                                                               * _RAISE
+                                                               * ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
+                                                               * │LOK│SAF│EMW│EMG│EMD│CAL│   │   │   │PWD│K9S│SPO│BOO│
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │AAI│   │   │EXS│   │KXT│   │   │   │IGS│   │POD│DEL│
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │   │AWS│SVC│DPL│STS│GCL│   │   │CRJ│KCT│LOK│   │   │
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │SFT│   │   │   │CTX│MDL│   │BWU│ NS│SPO│   │DEL│ = │
+                                                               * ├───┼───┼───┼───┼───┴───┼───┼───┴───┼───┼───┼───┼───┤
+                                                               * │   │   │OPT│   │  Mac  │LGO│ ENTER │   │PRV│PLY│NXT│
+                                                               * └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
+                                                               */
 
-    [_RAISE] = LAYOUT(LOCK_SCREEN, SAFARI_OPEN, COMET_OPEN, BRAVE_OPEN, FIREFOX_OPEN, EDGE_OPEN, /* SPACE */ KC_NO, KC_NO, PASSW_GEN_TYPE, K9S_OPEN, SPOTIFY_OPEN, QK_BOOT,
+                                                              [_RAISE] = LAYOUT(LOCK_SCREEN, SAFARI_OPEN, TYPE_EMAIL_WORK, TYPE_EMAIL_GMAIL, TYPE_EMAIL_DEUTSCH, CALCULATOR_OPEN, /* SPACE */ KC_NO, KC_NO, PASSW_GEN_TYPE, K9S_OPEN, SPOTIFY_OPEN, QK_BOOT,
 
-                      APPLE_AI, KC_NO, KC_NO, K9S_EXTERNALSECRET_TYPE, KC_NO, K8SCNTX_TYPE, /* SPACE */ KC_NO, KC_NO, K9S_INGRESS_TYPE, KC_NO, K9S_PODS_TYPE, KC_DEL,
+                                                                                APPLE_AI, KC_NO, KC_NO, K9S_EXTERNALSECRET_TYPE, KC_NO, K8SCNTX_TYPE, /* SPACE */ KC_NO, KC_NO, K9S_INGRESS_TYPE, KC_NO, K9S_PODS_TYPE, KC_DEL,
 
-                      KC_NO, AWS_SSO, K9S_SVC_TYPE, K9S_DEPLOY_TYPE, K9S_STATEFULSET_TYPE, GIT_CLONE_TYPE, /* SPACE */ KC_NO, K9S_CRONJOB_TYPE, KUBECTL_TYPE, LOCK_SCREEN, KC_NO, KC_NO,
+                                                                                KC_NO, AWS_SSO, K9S_SVC_TYPE, K9S_DEPLOY_TYPE, K9S_STATEFULSET_TYPE, GIT_CLONE_TYPE, /* SPACE */ KC_NO, K9S_CRONJOB_TYPE, KUBECTL_TYPE, LOCK_SCREEN, KC_NO, KC_NO,
 
-                      KC_LSFT, KC_NO, KC_NO, KC_NO, K9S_CTX_TYPE, CMD_V_URL, /* SPACE */ BITWARDEN_UNLOCK, K9S_NS_TYPE, SPOTIFY_OPEN, KC_NO, KC_DEL, KC_EQL,
+                                                                                KC_LSFT, KC_NO, KC_NO, KC_NO, K9S_CTX_TYPE, CMD_V_URL, /* SPACE */ BITWARDEN_UNLOCK, K9S_NS_TYPE, SPOTIFY_OPEN, KC_NO, KC_DEL, KC_EQL,
 
-                      KC_NO, KC_NO, KC_LOPT, KC_NO, KC_LGUI, LOGO_SWITCH, KC_ENT, KC_NO, KC_MPRV, KC_MPLY, KC_MNXT),
-    /*
-     * This layer is not used currently
-     * _ADJUST
-     * ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
-     * │   │   │   │   │   │   │   │   │   │   │   │   │   │
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │   │   │   │   │   │   │   │   │   │   │   │   │   │
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │   │   │   │   │   │   │   │   │   │   │   │   │   │
-     * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-     * │   │   │   │   │   │   │   │   │   │   │   │   │   │
-     * ├───┼───┼───┼───┼───┴───┼───┼───┴───┼───┼───┼───┼───┤
-     * │   │   │   │   │       │   │       │   │   │   │   │
-     * └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
-     */
-    [_ADJUST] = LAYOUT(KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO)};
+                                                                                KC_NO, KC_NO, KC_LOPT, KC_NO, KC_LGUI, LOGO_SWITCH, KC_ENT, KC_NO, KC_MPRV, KC_MPLY, KC_MNXT),
+                                                              /*
+                                                               * This layer is not used currently
+                                                               * _ADJUST
+                                                               * ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
+                                                               * │   │   │   │   │   │   │   │   │   │   │   │   │   │
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │   │   │   │   │   │   │   │   │   │   │   │   │   │
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │   │   │   │   │   │   │   │   │   │   │   │   │   │
+                                                               * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
+                                                               * │   │   │   │   │   │   │   │   │   │   │   │   │   │
+                                                               * ├───┼───┼───┼───┼───┴───┼───┼───┴───┼───┼───┼───┼───┤
+                                                               * │   │   │   │   │       │   │       │   │   │   │   │
+                                                               * └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
+                                                               */
+                                                              [_ADJUST] = LAYOUT(KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO)};
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
@@ -259,9 +271,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 open_using_spotlight("Firefox");
             }
             return false;
-        case MATTERMOST_OPEN:
+        case TEAMS_OPEN:
             if (record->event.pressed) {
-                open_using_spotlight("Mattermost");
+                open_using_spotlight("Microsoft Teams");
             }
             return false;
         case CALCULATOR_OPEN:
@@ -344,9 +356,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 SEND_STRING(".git");
             }
             return false;
-        case COMET_OPEN:
+        case NOTES_OPEN:
             if (record->event.pressed) {
-                open_using_spotlight("Comet");
+                open_using_spotlight("Notas");
             }
             return false;
             // Lock screen (macOS) using Control-Command-Q: Immediately lock your screen
@@ -355,12 +367,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 SEND_STRING(SS_LCTL(SS_LGUI("q")));
             }
             return false;
-            // Open Apple Intelligence (macOS) using Command double tap
+            // Open Spotlight (Cmd+Space) and type a space
         case APPLE_AI:
             if (record->event.pressed) {
-                tap_code(KC_LGUI);
-                wait_ms(75); // brief pause so macOS registers the double tap
-                tap_code(KC_LGUI);
+                open_using_spotlight(" ");
             }
             return false;
             // Random password generator makes random 23 characters
@@ -378,7 +388,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                         pw[i] = charset[rand() % (sizeof(charset) - 1)];
                     }
                     pw[23] = '\0';
-                    save_on_cliboard(pw);
+                    save_on_cliboard(pw, 23);
                     send_string(pw); // types the password
                     current_logo = 9;
                 }
@@ -496,6 +506,49 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 SEND_STRING(":statefulsets" SS_TAP(X_ENTER));
             }
             return false;
+        // macOS German layout only: Option+N is a dead tilde, space commits it
+        case DEUTSCH_TIL:
+            if (record->event.pressed) {
+                SEND_STRING("/Users/user/");
+            }
+            return false;
+        // macOS German layout only: Option+L types @
+        case DEUTSCH_AT:
+            if (record->event.pressed) {
+                SEND_STRING(SS_LALT("l"));
+            }
+            return false;
+        case QMK_COMPILE:
+            if (record->event.pressed) {
+                SEND_STRING("qmk compile -kb celus -km default" SS_TAP(X_ENTER));
+            }
+            return false;
+        case QUESTION_MARK:
+            if (record->event.pressed) {
+                SEND_STRING("?");
+            }
+            return false;
+        case PARENTHESIS_LEFT:
+            if (record->event.pressed) {
+                SEND_STRING("(");
+            }
+            return false;
+        case PARENTHESIS_RIGHT:
+            if (record->event.pressed) {
+                SEND_STRING(")");
+            }
+            return false;
+        case AMPERSAND:
+            if (record->event.pressed) {
+                SEND_STRING("&");
+            }
+            return false;
+        case CIRCUMFLEX:
+            if (record->event.pressed) {
+                tap_code(KC_NUBS); // macOS swaps GRV/NUBS on ISO: this is the ^ key
+                tap_code(DE_E);
+            }
+            return false;
     }
     return true;
 }
@@ -509,12 +562,12 @@ static void open_using_spotlight(const char *name) {
     // tap_code(KC_ENTER);
 }
 
-static void save_on_cliboard(const char *str) {
+static void save_on_cliboard(const char *str, int strSize) {
     // Note: Cannot copy to clipboard from keyboard firmware.
     // The keyboard runs on a microcontroller, not macOS.
     // use sendstring to write after write use shift arrow 23 times to select all and then copy to clipboard
     send_string_with_delay(str, 0);
-    for (int i = 0; i < 23; i++) {
+    for (int i = 0; i < strSize; i++) {
         tap_code16(S(KC_LEFT));
     }
     tap_code16(G(KC_C)); // Cmd+C to copy on macOS
