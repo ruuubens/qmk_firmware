@@ -102,6 +102,7 @@ enum custom_keycodes {
     PARENTHESIS_RIGHT,
     AMPERSAND,
     CIRCUMFLEX,
+    MR_REVIEW_TYPE,
 };
 
 // Variable to track current logo
@@ -124,7 +125,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {/*
                                                                * │ ? │Mac│OPT│L1 │  CTRL │SPC│  AAI  │ L2│ ← │ ↓ │ → │
                                                                * └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
                                                                */
-                                                              [_QWERTY] = LAYOUT(KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, /* SPACE */ KC_6, KC_7, KC_8, KC_9, KC_0, KC_KB_MUTE, KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, /* SPACE */ KC_Y, KC_U, KC_I, KC_O, KC_P, KC_BSPC, KC_BSLS, KC_A, KC_S, KC_D, KC_F, KC_G, /* SPACE */ KC_H, KC_J, KC_K, KC_L, KC_COMM, KC_DOT, KC_LSFT, KC_EQUAL, KC_Z, KC_X, KC_C, KC_V, /* SPACE */ KC_B, KC_N, KC_M, KC_RBRC, KC_UP, KC_SLSH, QUESTION_MARK, KC_LGUI, KC_LOPT, MO(1), KC_LCTL, /* SPA */ KC_SPC /* CE */, APPLE_AI, MO(2), KC_LEFT, KC_DOWN, KC_RIGHT),
+                                                              [_QWERTY] = LAYOUT(KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, /* SPACE */ KC_6, KC_7, KC_8, KC_9, KC_0, KC_KB_MUTE, KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, /* SPACE */ KC_Y, KC_U, KC_I, KC_O, KC_P, KC_BSPC, KC_BSLS, KC_A, KC_S, KC_D, KC_F, KC_G, /* SPACE */ KC_H, KC_J, KC_K, DE_L, KC_COMM, KC_DOT, KC_LSFT, KC_EQUAL, KC_Z, KC_X, KC_C, KC_V, /* SPACE */ KC_B, KC_N, KC_M, KC_RBRC, KC_UP, KC_SLSH, QUESTION_MARK, KC_LGUI, KC_LOPT, MO(1), KC_LCTL, /* SPA */ KC_SPC /* CE */, APPLE_AI, MO(2), KC_LEFT, KC_DOWN, KC_RIGHT),
                                                               /*
                                                                * LOWER
                                                                * ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
@@ -132,22 +133,22 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {/*
                                                                * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
                                                                * │MCL│VWQ│   │   │RIO│TMS│   │   │   │   │ { │ } │DEL│
                                                                * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
-                                                               * │   │ALL│SAV│   │   │GIT│   │   │   │   │LIO│   │   │
+                                                               * │   │ALL│SAV│   │   │MRR│   │   │   │   │LIO│   │   │
                                                                * ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
                                                                * │SFT│ ~ │MTb│ + │LOK│PST│   │BWU│ ~ │   │   │DEL│ = │
                                                                * ├───┼───┼───┼───┼───┴───┼───┼───┴───┼───┼───┼───┼───┤
                                                                * │ ß │CAP│LUN│   │  Mac  │LGO│ ENTER │   │   │ | │   │
                                                                * └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
                                                                */
-                                                              [_LOWER] = LAYOUT(LOGO_CELUS, FIREFOX_OPEN, DEUTSCH_AT, TEAMS_OPEN, CODE_OPEN, SCREENSHOT, /* SPACE */ CIRCUMFLEX, AMPERSAND, KC_KP_ASTERISK, PARENTHESIS_LEFT, PARENTHESIS_RIGHT, QMK_COMPILE,
+                                                              [_LOWER] = LAYOUT(LOGO_CELUS, FIREFOX_OPEN, DEUTSCH_AT, TEAMS_OPEN, DE_EURO, SCREENSHOT, /* SPACE */ CIRCUMFLEX, DE_BSLS, DE_LBRC, DE_RBRC, KC_NO, QMK_COMPILE,
 
-                                                                                KC_MCTL, VIM_WQ_TYPE, KC_NO, KC_NO, LOGO_RIO, TEAMS_OPEN, /* SPACE */ KC_NO, KC_NO, KC_NO, KC_LCBR, KC_RCBR, KC_DEL,
+                                                                                KC_MCTL, VIM_WQ_TYPE, KC_NO, KC_NO, LOGO_RIO, TEAMS_OPEN, /* SPACE */ KC_NO, KC_NO, KC_NO, DE_LCBR, DE_RCBR, KC_DEL,
 
-                                                                                KC_NO, CMD_ALL, CMD_SAVE, KC_NO, KC_NO, GIT_TYPE, /* SPACE */ KC_NO, KC_NO, KC_NO, LOGO_LION, KC_NO, KC_NO,
+                                                                                KC_NO, CMD_ALL, CMD_SAVE, KC_NO, KC_NO, MR_REVIEW_TYPE, /* SPACE */ KC_NO, KC_NO, KC_NO, LOGO_LION, KC_NO, KC_NO,
 
-                                                                                KC_LSFT, DEUTSCH_TIL, CMD_TAB, KC_RBRC, LOCK_SCREEN, CMD_V, /* SPACE */ BITWARDEN_UNLOCK, DEUTSCH_TIL, KC_NO, KC_NO, KC_DEL, KC_EQL,
+                                                                                KC_LSFT, DEUTSCH_TIL, CMD_TAB, KC_RBRC, LOCK_SCREEN, CODE_OPEN, /* SPACE */ BITWARDEN_UNLOCK, DEUTSCH_TIL, KC_NO, KC_NO, KC_DEL, DE_EQL,
 
-                                                                                KC_MINS, KC_CAPS, LOGO_LUNCH, KC_NO, KC_LGUI, LOGO_SWITCH, KC_ENT, KC_NO, KC_NO, KC_PIPE, KC_NO),
+                                                                                KC_MINS, KC_CAPS, LOGO_LUNCH, KC_NO, KC_LGUI, LOGO_SWITCH, KC_ENT, KC_NO, KC_NO, DE_PIPE, KC_NO),
                                                               /*
                                                                * _RAISE
                                                                * ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
@@ -169,7 +170,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {/*
 
                                                                                 KC_NO, AWS_SSO, K9S_SVC_TYPE, K9S_DEPLOY_TYPE, K9S_STATEFULSET_TYPE, GIT_CLONE_TYPE, /* SPACE */ KC_NO, K9S_CRONJOB_TYPE, KUBECTL_TYPE, LOCK_SCREEN, KC_NO, KC_NO,
 
-                                                                                KC_LSFT, KC_NO, KC_NO, KC_NO, K9S_CTX_TYPE, CMD_V_URL, /* SPACE */ BITWARDEN_UNLOCK, K9S_NS_TYPE, SPOTIFY_OPEN, KC_NO, KC_DEL, KC_EQL,
+                                                                                KC_LSFT, KC_NO, KC_NO, KC_NO, K9S_CTX_TYPE, CMD_V_URL, /* SPACE */ BITWARDEN_UNLOCK, K9S_NS_TYPE, SPOTIFY_OPEN, KC_NO, KC_DEL, DE_EQL,
 
                                                                                 KC_NO, KC_NO, KC_LOPT, KC_NO, KC_LGUI, LOGO_SWITCH, KC_ENT, KC_NO, KC_MPRV, KC_MPLY, KC_MNXT),
                                                               /*
@@ -338,7 +339,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
         case CODE_OPEN:
             if (record->event.pressed) {
-                open_using_spotlight("Code");
+                SEND_STRING("code ." SS_TAP(X_ENTER));
             }
             return false;
         case VIM_WQ_TYPE:
@@ -348,17 +349,15 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
         case GIT_CLONE_TYPE:
             if (record->event.pressed) {
-                // Requires envirohment variables gusr and tok to your git username and personal access token respectively
-                SEND_STRING("git clone https://$gusr:$tok@$gitsite/");
+                SEND_STRING("git clone ");
                 wait_ms(50);
                 SEND_STRING(SS_LGUI("v"));
-                wait_ms(50);
-                SEND_STRING(".git");
+                SEND_STRING(SS_TAP(X_ENTER));
             }
             return false;
         case NOTES_OPEN:
             if (record->event.pressed) {
-                open_using_spotlight("Notas");
+                open_using_spotlight("Notes");
             }
             return false;
             // Lock screen (macOS) using Control-Command-Q: Immediately lock your screen
@@ -489,6 +488,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 SEND_STRING(SS_LGUI("v"));
                 wait_ms(50);
                 SEND_STRING(")");
+            }
+            return false;
+        case MR_REVIEW_TYPE:
+            if (record->event.pressed) {
+                SEND_STRING("/galaxian-explosion ");
+                wait_ms(50);
+                SEND_STRING(SS_LGUI("v"));
             }
             return false;
         case K9S_EXTERNALSECRET_TYPE:

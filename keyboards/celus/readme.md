@@ -163,13 +163,13 @@ The default firmware includes four layers:
 
 ```
  ┌───┬───┬───┬───┬───┬───┐   ┌───┬───┬───┬───┬───┬───┐
- │CEL│FRX│ @ │TMS│VSC│SHT│   │ ê │ & │ * │ ( │ ) │QMK│
+ │CEL│FRX│ @ │TMS│ € │SHT│   │ ê │ \ │ [ │ ] │   │QMK│
  ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
  │MCL│:wq│   │   │RIO│TMS│   │   │   │   │ { │ } │DEL│
  ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
- │   │ALL│SAV│   │   │GIT│   │   │   │   │LIO│   │   │
+ │   │ALL│SAV│   │   │MRR│   │   │   │   │LIO│   │   │
  ├───┼───┼───┼───┼───┼───┤   ├───┼───┼───┼───┼───┼───┤
- │SFT│ ~ │MTb│ + │LOK│PST│   │BWU│ ~ │   │   │DEL│ = │
+ │SFT│ ~ │MTb│ + │LOK│VSC│   │BWU│ ~ │   │   │DEL│ = │
  ├───┼───┼───┼───┼───┴───┼───┼───┴───┼───┼───┼───┼───┤
  │ ß │CAP│LUN│   │  Mac  │LGO│ ENTER │   │   │ | │   │
  └───┴───┴───┴───┴───────┴───┴───────┴───┴───┴───┴───┘
@@ -181,44 +181,43 @@ The default firmware includes four layers:
 |1|FIREFOX_OPEN|Open Firefox browser|
 |2|DEUTSCH_AT|Type `@` (Option+L, macOS German layout)|
 |3|TEAMS_OPEN|Open Microsoft Teams|
-|4|CODE_OPEN|Open VS Code|
+|4|DE_EURO|`€` (Option+E)|
 |5|SCREENSHOT|Cmd + Shift + 5|
 |6|CIRCUMFLEX|Type `ê` (dead `^` + `e`, macOS German layout)|
-|7|AMPERSAND|`&`|
-|8|KC_KP_ASTERISK|`*` (keypad)|
-|9|PARENTHESIS_LEFT|`(`|
-|0|PARENTHESIS_RIGHT|`)`|
+|7|DE_BSLS|`\` (Shift+Option+7)|
+|8|DE_LBRC|`[` (Option+5)|
+|9|DE_RBRC|`]` (Option+6)|
 |MUTE|QMK_COMPILE|Type `qmk compile -kb celus -km default` + Enter|
 |TAB|KC_MCTL|Mac Mission Control|
 |Q|VIM_WQ_TYPE|Type `:wq`|
 |R|LOGO_RIO|Set Rio logo on display|
 |T|TEAMS_OPEN|Open Microsoft Teams|
-|O|KC_LCBR|`{`|
-|P|KC_RCBR|`}`|
+|O|DE_LCBR|`{` (Option+8)|
+|P|DE_RCBR|`}` (Option+9)|
 |Backspace|KC_DEL|DEL key|
 |A|CMD_ALL|Select all + copy|
 |S|CMD_SAVE|Save file (Cmd + S)|
-|G|GIT_TYPE|Type `git commit --amend`|
+|G|MR_REVIEW_TYPE|Type `/galaxian-explosion ` and paste the clipboard (MR review prompt)|
 |L|LOGO_LION|Set Lion logo on display|
 |Shift|KC_LSFT|Shift|
 |`` ` ``|DEUTSCH_TIL|Type the home path `/Users/user/`|
 |Z|CMD_TAB|Cmd + Tab, go to previous app|
 |X|KC_RBRC|`+` (German layout)|
 |C|LOCK_SCREEN|Lock computer|
-|V|CMD_V|Paste clipboard|
+|V|CODE_OPEN|Type `code .` + Enter (open current folder in VS Code)|
 |B|BITWARDEN_UNLOCK|Bitwarden unlock shortcut|
 |N|DEUTSCH_TIL|Type the home path `/Users/user/`|
 |↑|KC_DEL|DEL key|
-|-|KC_EQL|`=`|
+|-|DE_EQL|`=` (Shift+0)|
 |?|KC_MINS|`ß` (German layout)|
 |Mac|KC_CAPS|Caps Lock|
 |OPT|LOGO_LUNCH|Set Lunch logo on display|
 |CTRL|KC_LGUI|Left Command|
 |SPC|LOGO_SWITCH|Cycle to the next OLED logo|
 |AAI|KC_ENT|Enter|
-|↓|KC_PIPE|`\|`|
+|↓|DE_PIPE|`\|` (Option+7)|
 
-Unassigned on LOWER (`KC_NO`): `W`, `E`, `Y`, `U`, `I`, `#`, `D`, `F`, `H`, `J`, `K`, `,`, `.`, `M`, `+`, `L1`, `L2`, `←`, `→`.
+Unassigned on LOWER (`KC_NO`): `0`, `W`, `E`, `Y`, `U`, `I`, `#`, `D`, `F`, `H`, `J`, `K`, `,`, `.`, `M`, `+`, `L1`, `L2`, `←`, `→`.
 
 #### RAISE Layer
 
@@ -249,27 +248,27 @@ Unassigned on LOWER (`KC_NO`): `W`, `E`, `Y`, `U`, `I`, `#`, `D`, `F`, `H`, `J`,
 |0|SPOTIFY_OPEN|Open Spotify|
 |MUTE|QK_BOOT|Reboot into bootloader (firmware flash)|
 |TAB|APPLE_AI|Open Spotlight and type a space|
-|E|K9S_EXTERNALSECRET_TYPE|Type `:externalsecrets`|
+|E|K9S_EXTERNALSECRET_TYPE|Type `:externalsecrets` + Enter|
 |T|K8SCNTX_TYPE|Type `kubectl config use-context site-`|
-|I|K9S_INGRESS_TYPE|Type `:ingressroute`|
-|P|K9S_PODS_TYPE|Type `:pods`|
+|I|K9S_INGRESS_TYPE|Type `:ingressroute` + Enter|
+|P|K9S_PODS_TYPE|Type `:pods` + Enter|
 |Backspace|KC_DEL|DEL key|
 |A|AWS_SSO|Type `aws sso login` + Enter|
-|S|K9S_SVC_TYPE|Type `:services`|
-|D|K9S_DEPLOY_TYPE|Type `:deployments`|
-|F|K9S_STATEFULSET_TYPE|Type `:statefulsets`|
-|G|GIT_CLONE_TYPE|Special paste: `git clone https://$gusr:$tok@$gitsite/<CLIPBOARD>.git`|
-|J|K9S_CRONJOB_TYPE|Type `:cronjobs`|
+|S|K9S_SVC_TYPE|Type `:services` + Enter|
+|D|K9S_DEPLOY_TYPE|Type `:deployments` + Enter|
+|F|K9S_STATEFULSET_TYPE|Type `:statefulsets` + Enter|
+|G|GIT_CLONE_TYPE|Type `git clone `, paste the clipboard, press Enter|
+|J|K9S_CRONJOB_TYPE|Type `:cronjobs` + Enter|
 |K|KUBECTL_TYPE|Type `kubectl `|
 |L|LOCK_SCREEN|Lock computer|
 |Shift|KC_LSFT|Shift|
-|C|K9S_CTX_TYPE|Type `:ctx`|
+|C|K9S_CTX_TYPE|Type `:ctx` + Enter|
 |V|CMD_V_URL|Special paste in markdown link format `[link here](<CLIPBOARD>)`|
 |B|BITWARDEN_UNLOCK|Bitwarden unlock shortcut|
-|N|K9S_NS_TYPE|Type `:ns`|
+|N|K9S_NS_TYPE|Type `:ns` + Enter|
 |M|SPOTIFY_OPEN|Open Spotify|
 |↑|KC_DEL|DEL key|
-|-|KC_EQL|`=`|
+|-|DE_EQL|`=` (Shift+0)|
 |OPT|KC_LOPT|Left Option|
 |CTRL|KC_LGUI|Left Command|
 |SPC|LOGO_SWITCH|Cycle to the next OLED logo|
@@ -309,14 +308,14 @@ Index 9 is the password-generator logo, set automatically by `PASSW_GEN_TYPE`.
 |---------|--------|
 |SAFARI_OPEN|Open Safari|
 |FIREFOX_OPEN|Open Firefox|
-|CODE_OPEN|Open VS Code ("Code")|
+|CODE_OPEN|Type `code .` and press Enter (opens the current folder in VS Code from a terminal)|
 |CALCULATOR_OPEN|Open Calculator|
 |TEAMS_OPEN|Open Microsoft Teams|
 |K9S_OPEN|Type `k9s` and press Enter|
 |SPOTIFY_OPEN|Open Spotify|
 |BRAVE_OPEN|Open "Brave Brow" via Spotlight *(no key bound)*|
 |EDGE_OPEN|Open Microsoft Edge *(no key bound)*|
-|NOTES_OPEN|Open Notes (Spotlight query "Notas") *(no key bound)*|
+|NOTES_OPEN|Open Notes *(no key bound)*|
 |ZOOM_OPEN|Open Zoom *(no key bound)*|
 |TXTEDIT_OPEN|Open TextEdit *(no key bound)*|
 |WIREVPN_OPEN|Open WireGuard VPN *(no key bound)*|
@@ -331,11 +330,12 @@ Index 9 is the password-generator logo, set automatically by `PASSW_GEN_TYPE`.
 |VIM_WQ_TYPE|Type `:wq`|
 |KUBECTL_TYPE|Type `kubectl `|
 |K8SCNTX_TYPE|Type `kubectl config use-context site-`|
-|GIT_TYPE|Type `git commit --amend`|
-|GIT_CLONE_TYPE|Type `git clone https://$gusr:$tok@$gitsite/`, paste the clipboard, then append `.git`|
+|GIT_TYPE|Type `git commit --amend` *(no key bound)*|
+|GIT_CLONE_TYPE|Type `git clone `, paste the clipboard, then press Enter|
+|MR_REVIEW_TYPE|Type `/galaxian-explosion ` then paste the clipboard (e.g. an MR URL); no Enter|
 |CMD_TAB|Hold Command, tap Tab, release (fast app switch)|
 |CMD_SAVE|Send Command+S|
-|CMD_V|Send Command+V (paste)|
+|CMD_V|Send Command+V (paste) *(no key bound)*|
 |CMD_ALL|Send Command+A then Command+C (select all + copy)|
 |CMD_V_URL|Type `[link here](`, paste the clipboard, then `)` — markdown link|
 |SCREENSHOT|Send Command+Shift+5|
@@ -345,9 +345,9 @@ Index 9 is the password-generator logo, set automatically by `PASSW_GEN_TYPE`.
 |DEUTSCH_AT|Type `@` via Option+L (macOS German layout only)|
 |DEUTSCH_TIL|Type the home path `/Users/user/` (stands in for `~`)|
 |QUESTION_MARK|Type `?`|
-|AMPERSAND|Type `&`|
-|PARENTHESIS_LEFT|Type `(`|
-|PARENTHESIS_RIGHT|Type `)`|
+|AMPERSAND|Type `&` *(no key bound)*|
+|PARENTHESIS_LEFT|Type `(` *(no key bound)*|
+|PARENTHESIS_RIGHT|Type `)` *(no key bound)*|
 |CIRCUMFLEX|Tap the dead `^` key (`KC_NUBS`, swapped with `` ` `` by macOS on ISO) then `e`, typing `ê` (macOS German layout only)|
 |BITWARDEN_UNLOCK|Send Command+Shift+L (Bitwarden unlock)|
 |TYPE_EMAIL_WORK|Type `<redacted>`|
